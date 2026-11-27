@@ -1,188 +1,106 @@
 🔍 NewsLens AI
 
-Intelligent Newsletter Analysis Using Generative AI
+NewsLens AI is an AI-powered newsletter analysis and document question-answering application. Users upload a PDF newsletter, ask questions related to its content, retrieve relevant evidence from the document, and receive simple, context-based answers generated using Google Gemini AI.
 
--------------------------------------------------------------------
-  **Upload Documents • Ask Questions • Get Intelligent Answers**
--------------------------------------------------------------------
-📌 About the Project
+📐 Architecture
 
+PDF Document Upload
+    -> PDF Text Extraction (PyMuPDF)
+    -> Text Processing and Chunking
+    -> Relevant Evidence Retrieval
+    -> User Question Processing
+    -> Google Gemini AI Generation
+    -> AI-Generated Answer
 
-NewsLens AI is an AI-powered document question-answering application designed to make information discovery faster and easier.
-
-It allows users to upload newsletter PDFs, ask questions based on their content, retrieve relevant evidence, and receive clear, easy-to-understand answers using Google Gemini AI.
-
-Instead of manually going through lengthy documents, users can simply upload, ask, and understand.
-
--------------------------------------------------------------------
-
-✨ Key Features
-
-Feature| Description
-📄 PDF Upload| Upload newsletter and document PDFs
-🔎 Evidence Retrieval| Extract relevant information based on the user's question
-🤖 AI-Generated Answers| Generate clear answers using Google Gemini
-⚡ Quick Information Access| Find useful information without manually reading the entire document
-🎨 User-Friendly Interface| Simple and easy-to-use web application
-
----------------------------------------------------------------------
-
-🏗️ System Architecture
-
-NewsLens AI follows a document-processing and question-answering workflow.
-
-       ┌─────────────────────┐
-       │    PDF Upload       │
-       └──────────┬──────────┘
-                  │
-                  ▼
-       ┌─────────────────────┐
-       │  PDF Text Extraction│
-       │     (PyMuPDF)       │
-       └──────────┬──────────┘
-                  │
-                  ▼
-       ┌─────────────────────┐
-       │   Text Processing   │
-       │   and Chunking      │
-       └──────────┬──────────┘
-                  │
-                  ▼
-       ┌─────────────────────┐
-       │  Evidence Retrieval │
-       └──────────┬──────────┘
-                  │
-          User's Question
-                  │
-                  ▼
-       ┌─────────────────────┐
-       │   Google Gemini AI  │
-       └──────────┬──────────┘
-                  │
-                  ▼
-       ┌─────────────────────┐
-       │  AI-Generated Answer│
-       └─────────────────────┘
-
---------------------------------------------------------------------
-
-🛠️ Technology Stack
-
-Technology| Usage
-Python| Backend development
-Flask| Web application framework
-HTML5| Frontend structure
-CSS3| Styling and interface design
-JavaScript| Frontend interactions
-PyMuPDF| PDF text extraction
-Google Gemini API| AI-powered answer generation
-Git & GitHub| Version control and project hosting
-
----------------------------------------------------------------------
-
-📂 Project Structure
+📁 Project Structure
 
 NewsLens-AI/
-│
-├── app.py
-│   └── Flask backend and application logic
-│
-├── templates/
-│   └── index.html
-│       └── User interface
-│
-├── requirements.txt
-│   └── Project dependencies
-│
-├── .gitignore
-│   └── Files excluded from Git
-│
-└── README.md
-    └── Project documentation
+|
+|-- app.py                  # Flask backend and application logic
+|
+|-- templates/
+|   |
+|   |-- index.html          # Frontend user interface
+|
+|-- requirements.txt        # Python dependencies
+|
+|-- .gitignore              # Files excluded from Git
+|
+|-- README.md               # Project documentation
+|
+|-- .env                    # API key configuration (not uploaded)
 
-Note: The ".env" file is created locally to store the Gemini API key and is intentionally excluded from GitHub.
+⚙️ Setup Instructions
 
-------------------------------------------------------------------------
-⚙️ Installation & Setup
+1. 🔐 Environment Variables
 
-Follow these steps to run NewsLens AI on your local machine.
+-> Create a ".env" file in the project root directory and configure your Google Gemini API key.
 
-1. Clone the Repository
+-> GEMINI_API_KEY=your-gemini-api-key
 
-git clone https://github.com/Tanya21explo/NewsLens-AI.git
+-> Important: Keep your API key private. Never upload your ".env" file to GitHub.
 
-cd NewsLens-AI
+2. 🐍 Python Backend Setup
 
-2. Create a Virtual Environment
+-> Create a virtual environment:
 
-python -m venv venv
+-> python -m venv venv
 
-3. Activate the Virtual Environment
+-> Activate the virtual environment on Windows:
 
-Windows PowerShell:
+-> venv\Scripts\activate
 
-venv\Scripts\activate
+-> Install the required dependencies:
 
-4. Install Required Dependencies
+-> pip install -r requirements.txt
 
-pip install -r requirements.txt
+3. ▶️ Run the Application
 
-5. Configure the Gemini API Key
+-> Start the Flask application:
 
-Create a ".env" file in the project root directory.
+-> python app.py
 
-Add your API key:
-
-GEMINI_API_KEY=your_gemini_api_key
-
-Get your API key from "Google AI Studio" (https://aistudio.google.com/).
-
-Security: Never share or upload your actual API key to GitHub.
-
-6. Run the Application
-
-python app.py
---------------------------------------------------------------------------
 
 🔄 Application Workflow
 
-1. Upload: Select and upload a PDF newsletter.
-2. Ask: Enter a question related to the uploaded document.
-3. Retrieve: The application searches for relevant evidence from the extracted PDF content.
-4. Generate: Google Gemini uses the retrieved evidence to generate an answer.
-5. Understand: Read the answer in simple and understandable language.
-
---------------------------------------------------------------------------
+1. Document Upload – Users upload a PDF newsletter.
+2. Text Extraction – PyMuPDF extracts text from the uploaded PDF.
+3. Evidence Retrieval – The application identifies relevant content based on the user's question.
+4. AI Processing – The retrieved evidence and question are sent to Google Gemini AI.
+5. Answer Generation – The application displays a clear, easy-to-understand AI-generated answer.
 
 🔌 API Endpoints
 
-Endpoint| Method| Function
-"/"| GET| Displays the application
-"/upload"| POST| Uploads and extracts PDF content
-"/ask"| POST| Retrieves relevant evidence
-"/generate-answer"| POST| Generates an AI-powered answer
+- "GET /" – Loads the NewsLens AI web application.
+- "POST /upload" – Accepts a PDF document and extracts its text content.
+- "POST /ask" – Retrieves relevant evidence based on the user's question.
+- "POST /generate-answer" – Generates an answer using Google Gemini AI based on the retrieved evidence.
 
----------------------------------------------------------------------------
+🛠️ Technologies Used
+
+- Python – Backend programming language.
+- Flask – Web application framework.
+- HTML5 – Frontend structure.
+- CSS3 – User interface styling.
+- JavaScript – Frontend interactions.
+- PyMuPDF – PDF text extraction.
+- Google Gemini API – AI-powered answer generation.
+- Git & GitHub – Version control and project hosting.
 
 🎯 Project Objective
 
-The primary objective of NewsLens AI is to simplify document understanding through the combination of document retrieval and generative artificial intelligence.
-
-It aims to reduce the effort required to search lengthy newsletters and make important information more accessible.
-
-----------------------------------------------------------------------------
+The objective of NewsLens AI is to simplify the process of understanding lengthy newsletters and PDF documents. By combining document-based evidence retrieval with generative AI, the application helps users find relevant information and understand it without manually searching through entire documents.
 
 🚀 Future Enhancements
 
-- Support for additional document formats.
-- Improved document retrieval accuracy.
-- Conversation history for previous questions.
-- Enhanced document analysis capabilities.
-- More advanced user interface features.
+- Support for DOCX and TXT documents.
+- Improved evidence retrieval accuracy.
+- Conversation history and follow-up questions.
+- Enhanced document analysis features.
+- Improved user interface and experience.
 
----------------------------------------------------------------------------
+---
 
+🔍 NewsLens AI
 
-Making document understanding smarter, faster and simpler.
-
-Built with using Python, Flask and Google Gemini AI.
+Making document understanding simpler with Artificial Intelligence.
