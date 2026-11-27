@@ -1,0 +1,507 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>NewsLens AI</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        header {
+            background: #0f172a;
+            color: white;
+            text-align: center;
+            padding: 30px 20px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 32px;
+        }
+
+        header p {
+            color: #cbd5e1;
+            margin-top: 10px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+        }
+
+        h2 {
+            margin-top: 0;
+            color: #0f172a;
+        }
+
+        input[type="file"] {
+            display: block;
+            margin: 15px 0;
+            width: 100%;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            margin-top: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            margin-top: 15px;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .result-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 15px;
+            border-radius: 8px;
+            min-height: 80px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            line-height: 1.6;
+        }
+
+        .evidence-box {
+            border-left: 5px solid #16a34a;
+        }
+
+        .answer-box {
+            border-left: 5px solid #9333ea;
+        }
+
+        .status {
+            margin-top: 12px;
+            font-weight: bold;
+            white-space: pre-wrap;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #64748b;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <!-- HEADER -->
+
+    <header>
+
+        <h1>NewsLens AI</h1>
+
+        <p>
+            Upload newsletters, retrieve relevant information,
+            and understand it in simple terms.
+        </p>
+
+    </header>
+
+
+    <div class="container">
+
+
+        <!-- SECTION 1: UPLOAD NEWSLETTER -->
+
+        <div class="card">
+
+            <h2>1. Upload Newsletter</h2>
+
+            <input
+                type="file"
+                id="pdfFile"
+                accept=".pdf,application/pdf"
+            >
+
+            <button
+                id="uploadBtn"
+                onclick="uploadNewsletter()"
+            >
+                Upload PDF
+            </button>
+
+            <div
+                class="status"
+                id="uploadStatus"
+            ></div>
+
+        </div>
+
+
+        <!-- SECTION 2: ASK QUESTION -->
+
+        <div class="card">
+
+            <h2>Ask a Question</h2>
+
+            <input
+                type="text"
+                id="question"
+                placeholder="Ask something about your newsletter..."
+            >
+
+            <button
+                id="askBtn"
+                onclick="askQuestion()"
+            >
+                Get Answer
+            </button>
+
+        </div>
+
+
+        <!-- SECTION 3: RETRIEVED EVIDENCE -->
+
+        <div class="card">
+
+            <h2>2. Retrieved Evidence</h2>
+
+            <div
+                class="result-box evidence-box"
+                id="evidence"
+            >
+                Relevant information from the newsletter
+                will appear here.
+            </div>
+
+        </div>
+
+
+        <!-- SECTION 4: AI GENERATED ANSWER -->
+
+        <div class="card">
+
+            <h2>3. AI Generated Answer</h2>
+
+            <div
+                class="result-box answer-box"
+                id="answer"
+            >
+                The AI explanation in simple terms
+                will appear here.
+            </div>
+
+        </div>
+
+
+    </div>
+
+
+    <!-- FOOTER -->
+
+    <footer>
+
+        NewsLens AI | Newsletter Question Answering
+
+    </footer>
+
+
+    <!-- JAVASCRIPT -->
+
+    <script>
+
+
+        // =====================================
+        // 1. UPLOAD NEWSLETTER
+        // =====================================
+
+        async function uploadNewsletter() {
+
+            const fileInput =
+                document.getElementById("pdfFile");
+
+            const status =
+                document.getElementById("uploadStatus");
+
+            const uploadBtn =
+                document.getElementById("uploadBtn");
+
+            const file = fileInput.files[0];
+
+            if (!file) {
+
+                status.textContent =
+                    "Please select a PDF first.";
+
+                return;
+            }
+
+            if (!file.name.toLowerCase().endsWith(".pdf")) {
+
+                status.textContent =
+                    "Please select a PDF file.";
+
+                return;
+            }
+
+            const formData = new FormData();
+
+            formData.append("pdf", file);
+
+            status.textContent = "Uploading PDF...";
+
+            uploadBtn.disabled = true;
+
+            try {
+
+                const response = await fetch("/upload", {
+
+                    method: "POST",
+
+                    body: formData
+
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        data.error || "Upload failed."
+                    );
+
+                }
+
+                status.textContent =
+                    "Upload successful! File: " +
+                    data.filename +
+                    " | Total pages: " +
+                    data.total_pages;
+
+                document.getElementById("evidence").textContent =
+                    "Ask a question to retrieve relevant information.";
+
+                document.getElementById("answer").textContent =
+                    "Your AI answer will appear here.";
+
+            }
+
+            catch (error) {
+
+                status.textContent =
+                    "Error: " + error.message;
+
+            }
+
+            finally {
+
+                uploadBtn.disabled = false;
+
+            }
+
+        }
+
+
+        // =====================================
+        // 2. ASK QUESTION AND RETRIEVE EVIDENCE
+        // =====================================
+
+        async function askQuestion() {
+
+            const question =
+                document.getElementById("question")
+                .value.trim();
+
+            const evidenceBox =
+                document.getElementById("evidence");
+
+            const answerBox =
+                document.getElementById("answer");
+
+            const askBtn =
+                document.getElementById("askBtn");
+
+
+            if (!question) {
+
+                answerBox.textContent =
+                    "Please enter a question.";
+
+                return;
+            }
+
+
+            evidenceBox.textContent =
+                "Retrieving relevant information...";
+
+            answerBox.textContent =
+                "AI is preparing your answer...";
+
+            askBtn.disabled = true;
+
+
+            try {
+
+
+                // FIRST REQUEST: RETRIEVE EVIDENCE
+
+                const evidenceResponse =
+                    await fetch("/ask", {
+
+                        method: "POST",
+
+                        headers: {
+
+                            "Content-Type": "application/json"
+
+                        },
+
+                        body: JSON.stringify({
+
+                            question: question
+
+                        })
+
+                    });
+
+
+                const evidenceData =
+                    await evidenceResponse.json();
+
+
+                if (!evidenceResponse.ok) {
+
+                    throw new Error(
+                        evidenceData.error ||
+                        "Evidence retrieval failed."
+                    );
+
+                }
+
+
+                const evidence = evidenceData.evidence;
+
+
+                // DISPLAY RETRIEVED EVIDENCE
+
+                evidenceBox.textContent =
+                    evidence;
+
+
+                // =====================================
+                // 3. GENERATE AI ANSWER
+                // =====================================
+
+
+                answerBox.textContent =
+                    "Generating AI answer. Please wait...";
+
+
+                // SECOND REQUEST: SEND EVIDENCE TO GEMINI
+
+                const answerResponse =
+                    await fetch("/generate-answer", {
+
+                        method: "POST",
+
+                        headers: {
+
+                            "Content-Type": "application/json"
+
+                        },
+
+                        body: JSON.stringify({
+
+                            question: question,
+
+                            evidence: evidence
+
+                        })
+
+                    });
+
+
+                const answerData =
+                    await answerResponse.json();
+
+
+                if (!answerResponse.ok) {
+
+                    throw new Error(
+                        answerData.answer ||
+                        answerData.error ||
+                        "AI answer generation failed."
+                    );
+
+                }
+
+
+                // DISPLAY GENERATED ANSWER
+
+                answerBox.textContent =
+                    answerData.answer ||
+                    "No answer was generated.";
+
+
+            }
+
+
+            catch (error) {
+
+                answerBox.textContent =
+                    "Error generating AI answer: " +
+                    error.message;
+
+            }
+
+
+            finally {
+
+                askBtn.disabled = false;
+
+            }
+
+        }
+
+
+    </script>
+
+
+</body>
+
+</html>
